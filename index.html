@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peter Tran · Senior Product Designer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0e0e0e;--text:#b9b0a1;--light:#eee8dc;--accent:#e0653f;--line:#2a2826}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:16px/1.7 "Be Vietnam Pro",system-ui,sans-serif}
+a{color:inherit;text-decoration:none}
+a:hover{color:var(--accent)}
+html[lang=vi] [data-l=en],html[lang=en] [data-l=vi]{display:none}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:1rem 1.25rem;background:linear-gradient(var(--bg) 40%,transparent)}
+nav b{color:var(--light);letter-spacing:.3em;font-size:.8rem}
+nav div{display:flex;gap:1.25rem;align-items:center;font-size:.75rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+nav button{font:inherit;letter-spacing:inherit;color:var(--light);background:none;border:1px solid #6a655d;border-radius:99px;padding:.35rem .8rem;cursor:pointer}
+nav .hide{display:none}
+
+.viz{width:100%}
+.hero{min-height:100svh;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;overflow:hidden;padding:5rem 1rem 3rem}
+.stack{position:relative;width:100%}
+.label{font-size:.7rem;letter-spacing:.5em;text-transform:uppercase;margin-bottom:1rem}
+h1{font-weight:800;font-size:clamp(3.2rem,15vw,9rem);line-height:.95;text-transform:uppercase;letter-spacing:-.02em;color:var(--text)}
+h1 span{display:block}
+h1 .hl{color:var(--accent)}
+/* lớp bản sao: chỉ lộ ra trong hình tròn chạy theo chuột */
+.spot{position:absolute;inset:-4rem 0;padding:4rem 0;background:var(--accent);clip-path:circle(0 at var(--x,50%) var(--y,50%));pointer-events:none}
+.stack:hover .spot{clip-path:circle(clamp(70px,10vw,120px) at var(--x,50%) var(--y,50%))}
+.spot p,.spot h1,.spot h1 .hl{color:var(--bg)}
+
+section,footer{max-width:64rem;margin:0 auto;padding:5rem 1.25rem}
+h2{font-size:.7rem;font-weight:600;letter-spacing:.5em;text-transform:uppercase;color:var(--accent);margin-bottom:2rem}
+.big{color:var(--light);font-weight:600;font-size:clamp(1.6rem,4.5vw,2.8rem);line-height:1.35;max-width:48rem}
+.stats{display:grid;gap:2rem;margin-top:3.5rem}
+.stats strong{display:block;font-weight:800;font-size:4rem;line-height:1.1;color:var(--light)}
+.work{list-style:none}
+.work li{border-top:1px solid var(--line);padding:3rem 0;display:grid;gap:1.5rem}
+.work h3{font-weight:800;font-size:clamp(1.5rem,4vw,2rem);line-height:1.25;color:var(--light);margin-bottom:.5rem}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:1rem;font-size:.85rem;line-height:1.4}
+.nums strong{display:block;font-size:2.5rem;line-height:1.2;color:var(--accent)}
+.skills p{color:var(--light);font-weight:600;font-size:clamp(1.2rem,3vw,1.8rem);line-height:1.8}
+.skills small{display:block;margin-top:1.5rem;font-size:1rem;color:var(--text);font-weight:400}
+footer{text-align:center;padding-top:7rem}
+footer .mail{display:inline-block;margin-top:2rem;background:var(--accent);color:var(--bg);font-weight:600;border-radius:99px;padding:.9rem 2rem}
+footer .mail:hover{background:var(--light);color:var(--bg)}
+footer small{display:block;margin-top:1rem;overflow-wrap:anywhere}
+
+
+/* màn đầu: hoạt cảnh rối -> gọn */
+.board{position:relative;width:min(100%,34rem);height:11rem;margin:2.5rem auto 0;--cw:calc((100% - 3.5rem)/4)}
+.board .row{position:absolute;left:0;font-size:.7rem;font-weight:600;line-height:2.4rem;opacity:0;transition:opacity .6s}
+.board i{position:absolute;height:2.4rem;width:var(--cw);border-radius:.4rem;background:#4a4640;left:var(--mx);top:var(--my);transform:rotate(var(--r));transition:all .9s cubic-bezier(.7,0,.2,1)}
+.board i.bad{background:var(--accent)}
+.board.solved i{left:calc(3.5rem + (100% - 3.5rem)*var(--col)/4 + 2px);top:calc(var(--line-no)*3rem);width:calc(var(--cw) - 4px);transform:none;background:var(--light)}
+.board.solved i.bad{background:var(--accent)}
+.board.solved .row{opacity:1}
+.state{margin-top:.5rem;font-size:.75rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;min-height:1.5em}
+.about-photo{width:8rem;height:8rem;object-fit:cover;border-radius:50%;filter:grayscale(1);margin-bottom:2rem}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(min-width:700px){
+  nav{padding:1.5rem 2.5rem}
+  nav .hide{display:inline}
+  .stats{grid-template-columns:repeat(3,1fr)}
+  .work li{grid-template-columns:1fr 20rem;align-items:center;gap:3rem}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* bố cục */
+section{padding-top:4rem;padding-bottom:4rem;border-top:1px solid var(--line);scroll-margin-top:3rem}
+h2{margin-bottom:2.5rem}
+.intro{display:grid;gap:2rem}
+.about-photo{width:10rem;height:12.5rem;border-radius:1rem;margin:0}
+.big{font-size:clamp(1.6rem,3.6vw,2.4rem)}
+.lead{margin-top:1rem;max-width:36rem}
+.facts{display:grid;margin-top:3rem;border:1px solid var(--line);border-radius:1rem}
+.facts div{padding:1.25rem 1.5rem}
+.facts div+div{border-top:1px solid var(--line)}
+.facts dt{font-weight:800;font-size:2rem;line-height:1.3;color:var(--light)}
+.work li:first-child{border-top:0;padding-top:0}
+.work li:last-child{padding-bottom:0}
+.grid,.tools{list-style:none}
+.grid{display:grid;gap:1rem}
+.grid li{background:#171615;border-radius:1rem;padding:1.25rem 1.5rem}
+.grid h3{font-size:1.05rem;color:var(--light)}
+.grid p{font-size:.9rem;line-height:1.5}
+.tools{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.5rem}
+.tools li{border:1px solid #6a655d;border-radius:99px;padding:.3rem 1rem;color:var(--light);font-size:.9rem}
+footer{padding-top:5rem;border-top:1px solid var(--line)}
+.cta{display:flex;flex-wrap:wrap;justify-content:center;gap:.75rem;margin-top:1.5rem}
+.btn{background:var(--accent);color:var(--bg);font-weight:600;border:1px solid var(--accent);border-radius:99px;padding:.7rem 1.6rem}
+.btn:hover{background:var(--light);border-color:var(--light);color:var(--bg)}
+.btn.ghost{background:none;color:var(--light);border-color:#6a655d}
+.btn.ghost:hover{background:none;color:var(--accent);border-color:var(--accent)}
+@media(min-width:700px){
+  .intro{grid-template-columns:14rem 1fr;gap:3rem;align-items:center}
+  .about-photo{width:14rem;height:17.5rem}
+  .facts{grid-template-columns:repeat(3,1fr)}
+  .facts div+div{border-top:0;border-left:1px solid var(--line)}
+  .grid{grid-template-columns:repeat(3,1fr)}
+}
+.skills .grid p{font-size:.9rem;font-weight:400;line-height:1.5;color:var(--text)}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#top"><b>PT</b></a>
+  <div>
+    <a class="hide" href="#about"><span data-l="vi">Giới thiệu</span><span data-l="en">About</span></a>
+    <a href="#work"><span data-l="vi">Dự án</span><span data-l="en">Work</span></a>
+    <a class="hide" href="#skills"><span data-l="vi">Kỹ năng</span><span data-l="en">Skills</span></a>
+    <a href="#contact"><span data-l="vi">Liên hệ</span><span data-l="en">Contact</span></a>
+    <button type="button" id="lang" aria-label="Đổi sang tiếng Anh">EN</button>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="stack">
+    <p class="label">Peter Tran</p>
+    <h1><span>B2B SaaS</span> <span class="hl">Problem</span> <span class="hl">Solver</span></h1>
+    <p class="label" style="margin:1.5rem 0 0">Senior Product Designer</p>
+    <div class="spot" aria-hidden="true">
+      <p class="label">From chaos</p>
+      <h1><span>Messy</span> <span class="hl">Made</span> <span class="hl">Simple</span></h1>
+      <p class="label" style="margin:1.5rem 0 0">To clarity</p>
+    </div>
+  </div>
+  <div class="viz">
+    <div class="board" aria-hidden="true"></div>
+    <p class="state" aria-live="off"><span data-l="vi"></span><span data-l="en"></span></p>
+    <p class="cta"><a class="btn" href="mailto:peter.claudecode@email.com"><span data-l="vi">Gửi email</span><span data-l="en">Email me</span></a><a class="btn ghost" href="#work"><span data-l="vi">Xem dự án</span><span data-l="en">See work</span></a></p>
+  </div>
+</header>
+
+<section id="about">
+  <h2><span data-l="vi">Giới thiệu</span><span data-l="en">About</span></h2>
+  <div class="intro">
+    <img class="photo about-photo" src="anh-mau.svg" alt="Ảnh mẫu minh hoạ, chưa phải ảnh thật của Peter Tran">
+    <div>
+      <p class="big"><span data-l="vi">Mình làm phần mềm quản lý dịch vụ hiện trường dễ dùng hơn.</span><span data-l="en">I make field service software easier to use.</span></p>
+      <p class="lead"><span data-l="vi">Từ nghiên cứu người dùng, wireframe, prototype đến phối hợp developer triển khai. Mình cũng xây design system để thiết kế và code khớp nhau.</span><span data-l="en">From user research, wireframes and prototypes to shipping with developers. I also build design systems that keep design and code in sync.</span></p>
+    </div>
+  </div>
+  <dl class="facts">
+    <div><dt>6 <span data-l="vi">năm</span><span data-l="en">years</span></dt><dd><span data-l="vi">thiết kế sản phẩm</span><span data-l="en">in product design</span></dd></div>
+    <div><dt>3 <span data-l="vi">năm</span><span data-l="en">years</span></dt><dd><span data-l="vi">làm B2B SaaS</span><span data-l="en">in B2B SaaS</span></dd></div>
+    <div><dt>FSM</dt><dd><span data-l="vi">quản lý dịch vụ hiện trường</span><span data-l="en">field service management</span></dd></div>
+  </dl>
+</section>
+
+<section id="work">
+  <h2><span data-l="vi">Dự án</span><span data-l="en">Work</span></h2>
+  <ul class="work">
+    <li>
+      <div><h3>Work Order &amp; Scheduling</h3><p><span data-l="vi">Tạo phiếu và xếp lịch trên ít màn hình hơn.</span><span data-l="en">Create and schedule jobs on fewer screens.</span></p></div>
+      <div class="nums"><p><strong>−40%</strong><span data-l="vi">thời gian tạo phiếu</span><span data-l="en">time to create</span></p><p><strong>−30%</strong><span data-l="vi">thời gian điều phối</span><span data-l="en">dispatch time</span></p></div>
+    </li>
+    <li>
+      <div><h3>Technician App</h3><p><span data-l="vi">App gọn hơn cho kỹ thuật viên tại hiện trường.</span><span data-l="en">A simpler app for technicians on site.</span></p></div>
+      <div class="nums"><p><strong>+30%</strong><span data-l="vi">người dùng mỗi ngày</span><span data-l="en">daily users</span></p><p><strong>+25%</strong><span data-l="vi">mức dùng tính năng</span><span data-l="en">feature adoption</span></p></div>
+    </li>
+    <li>
+      <div><h3>Design System</h3><p><span data-l="vi">Hơn 100 component dùng lại được.</span><span data-l="en">100+ reusable components.</span></p></div>
+      <div class="nums"><p><strong>−35%</strong><span data-l="vi">thời gian thiết kế UI</span><span data-l="en">UI design time</span></p><p><strong>−25%</strong><span data-l="vi">thời gian lập trình</span><span data-l="en">development time</span></p></div>
+    </li>
+  </ul>
+</section>
+
+<section class="skills" id="skills">
+  <h2><span data-l="vi">Kỹ năng</span><span data-l="en">Skills</span></h2>
+  <ul class="grid">
+    <li><h3><span data-l="vi">Nghiên cứu người dùng</span><span data-l="en">User research</span></h3><p><span data-l="vi">Phỏng vấn, thu thập phản hồi</span><span data-l="en">Interviews and feedback</span></p></li>
+    <li><h3><span data-l="vi">Thiết kế lại quy trình</span><span data-l="en">Workflow redesign</span></h3><p><span data-l="vi">Tìm chỗ mất thời gian và làm gọn</span><span data-l="en">Find slow steps and simplify them</span></p></li>
+    <li><h3><span data-l="vi">Wireframe &amp; prototype</span><span data-l="en">Wireframes &amp; prototypes</span></h3><p><span data-l="vi">Phác thảo và bản chạy thử</span><span data-l="en">Sketch and test ideas early</span></p></li>
+    <li><h3><span data-l="vi">Web &amp; mobile</span><span data-l="en">Web &amp; mobile</span></h3><p><span data-l="vi">Cho cả người điều phối và kỹ thuật viên</span><span data-l="en">For dispatchers and technicians</span></p></li>
+    <li><h3><span data-l="vi">Design System</span><span data-l="en">Design systems</span></h3><p><span data-l="vi">Tokens, component, hướng dẫn trên Figma</span><span data-l="en">Tokens, components, Figma guidelines</span></p></li>
+    <li><h3><span data-l="vi">Phối hợp developer</span><span data-l="en">Developer collaboration</span></h3><p><span data-l="vi">Thống nhất cách triển khai</span><span data-l="en">Agree on how to build it</span></p></li>
+  </ul>
+  <ul class="tools"><li>Figma</li><li>FigJam</li><li>Jira</li></ul>
+</section>
+
+<footer id="contact">
+  <h2><span data-l="vi">Liên hệ</span><span data-l="en">Contact</span></h2>
+  <p class="big" style="margin:0 auto"><span data-l="vi">Cùng làm việc nhé.</span><span data-l="en">Let's work together.</span></p>
+  <a class="mail" href="mailto:peter.claudecode@email.com"><span data-l="vi">Gửi email</span><span data-l="en">Email me</span></a>
+  <small>peter.claudecode@email.com</small>
+</footer>
+
+<script>
+const root = document.documentElement, btn = document.getElementById('lang');
+btn.addEventListener('click', () => {
+  const en = root.lang === 'vi';
+  root.lang = en ? 'en' : 'vi';
+  btn.textContent = en ? 'VI' : 'EN';
+  btn.setAttribute('aria-label', en ? 'Switch to Vietnamese' : 'Đổi sang tiếng Anh');
+  document.querySelector('.photo').alt = en ? 'Sample illustration, not a real photo of Peter Tran' : 'Ảnh mẫu minh hoạ, chưa phải ảnh thật của Peter Tran';
+});
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const spot = document.querySelector('.spot');
+  const stack = document.querySelector('.stack');
+  stack.addEventListener('pointerleave', () => { spot.style.removeProperty('--x'); spot.style.removeProperty('--y'); });
+  stack.addEventListener('pointermove', e => {
+    const r = spot.getBoundingClientRect();
+    spot.style.setProperty('--x', (e.clientX - r.left) + 'px');
+    spot.style.setProperty('--y', (e.clientY - r.top) + 'px');
+  });
+}
+
+/* bảng lịch minh hoạ: 3 kỹ thuật viên, việc nằm lộn xộn rồi vào đúng ô */
+const board = document.querySelector('.board'), state = document.querySelector('.state');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+['Tech A','Tech B','Tech C'].forEach((t,n) => board.insertAdjacentHTML('beforeend', `<span class="row" style="top:${n*3}rem">${t}</span>`));
+[[0,0,8,5,-14],[1,0,55,60,9],[3,0,30,30,21],[0,1,70,8,-7],[2,1,12,68,15],[3,1,48,12,-19],[1,2,66,45,6],[2,2,22,40,-11],[3,2,5,50,12]]
+ .forEach(([col,line,x,y,r],n) => board.insertAdjacentHTML('beforeend', `<i class="${n%4===2?'bad':''}" style="--col:${col};--line-no:${line};--mx:${x}%;--my:${y}%;--r:${r}deg"></i>`));
+function show(solved){
+  board.classList.toggle('solved', solved);
+  state.querySelector('[data-l=vi]').textContent = solved ? 'Đã giải: lịch rõ ràng' : 'Vấn đề: việc chồng chéo';
+  state.querySelector('[data-l=en]').textContent = solved ? 'Solved: a clear schedule' : 'Problem: jobs in a tangle';
+}
+show(still);
+if (!still) setInterval(() => show(!board.classList.contains('solved')), 2800);
+</script>
+</body>
+</html>
